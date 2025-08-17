@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel Administrativo — FOX SELLER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-black via-purple-900 to-purple-800 text-white">
+  <div class="max-w-7xl mx-auto p-4 md:p-8">
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-3xl font-extrabold">Painel Administrativo</h1>
+        <div class="text-purple-200">Bem-vindo, <span id="meName">...</span>!</div>
+      </div>
+      <button id="logout" class="text-red-300 border border-red-400/40 px-3 py-1 rounded">Sair</button>
+    </header>
+
+    <nav class="flex gap-2 bg-purple-950/50 border border-purple-700/50 rounded-xl p-1 mb-6">
+      <button data-tab="dash" class="tab active px-4 py-2 rounded-lg bg-purple-700/60">Dashboard</button>
+      <button data-tab="packs" class="tab px-4 py-2 rounded-lg">Pacotes</button>
+      <button data-tab="orders" class="tab px-4 py-2 rounded-lg">Pedidos</button>
+      <button data-tab="resellers" class="tab px-4 py-2 rounded-lg">Revendedores</button>
+      <button data-tab="admins" class="tab px-4 py-2 rounded-lg">Administradores</button>
+    </nav>
+
+    <!-- Dashboard -->
+    <section id="tab-dash" class="tabpane">
+      <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4 mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 rounded-full bg-green-400" id="salesBall"></div>
+          <div>Status: <span id="salesText" class="font-semibold">VENDAS ATIVAS</span></div>
+        </div>
+        <button id="toggleSales" class="bg-red-500 hover:bg-red-600 px-3 py-2 rounded text-sm">Pausar Vendas</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4">
+          <div class="text-purple-300">Hoje</div>
+          <div class="mt-2">Pedidos: <span id="todayOrders" class="font-bold">0</span></div>
+          <div>Receita: <span id="todayRevenue" class="font-bold">R$ 0,00</span></div>
+        </div>
+        <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4">
+          <div class="text-purple-300">Este Mês</div>
+          <div class="mt-2">Pedidos: <span id="monthOrders" class="font-bold">0</span></div>
+          <div>Receita: <span id="monthRevenue" class="font-bold">R$ 0,00</span></div>
+        </div>
+        <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <div class="text-purple-300">USD/BRL</div>
+            <button id="btnRefreshUsd" class="text-xs bg-purple-800/70 px-2 py-1 rounded border border-purple-700">Atualizar</button>
+          </div>
+          <div class="text-3xl font-extrabold" id="usdNow">—</div>
+        </div>
+      </div>
+
+      <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-semibold">Vendas — últimos 30 dias</h3>
+          <button id="btnReload" class="text-sm bg-purple-800/70 px-3 py-1 rounded border border-purple-700">Recarregar</button>
+        </div>
+        <canvas id="chart30d"></canvas>
+      </div>
+
+      <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4 mt-6">
+        <h3 class="font-semibold mb-2">Pedidos Recentes</h3>
+        <div id="recentOrders" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Pacotes -->
+    <section id="tab-packs" class="tabpane hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold">Pacotes</h3>
+        <button id="btnNewPack" class="bg-yellow-400 text-black px-3 py-2 rounded-lg font-semibold">Adicionar pacote</button>
+      </div>
+
+      <div id="newPackBox" class="hidden bg-purple-950/70 border border-purple-700/50 rounded-2xl p-4 mt-2">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <input id="np_id"    class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="ID (ex: 15k)">
+          <input id="np_coins" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" type="number" placeholder="Moedas">
+          <input id="np_price" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" type="number" step="0.01" placeholder="Preço">
+          <input id="np_sort"  class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" type="number" placeholder="Ordem" value="1">
+          <label class="inline-flex items-center gap-2">
+            <input id="np_active" type="checkbox" checked> Ativo
+          </label>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="np_save" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Salvar</button>
+          <button id="np_cancel" class="bg-purple-800/70 border border-purple-700 px-4 py-2 rounded">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="packsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>
+
+      <div class="mt-4">
+        <button id="savePacks" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Salvar alterações</button>
+      </div>
+    </section>
+
+    <!-- Pedidos -->
+    <section id="tab-orders" class="tabpane hidden">
+        <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4 mb-3">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div>
+              <label class="text-sm text-purple-300">Status</label>
+              <select id="f_status" class="w-full bg-purple-900/60 border border-purple-700 rounded px-2 py-2">
+                <option value="all">Todos</option>
+                <option>waiting_pix</option>
+                <option>paid_and_recharged</option>
+                <option>paid_but_transfer_failed</option>
+                <option>price_mismatch</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-purple-300">Data inicial</label>
+              <input id="f_from" type="date" class="w-full bg-purple-900/60 border border-purple-700 rounded px-2 py-2">
+            </div>
+            <div>
+              <label class="text-sm text-purple-300">Data final</label>
+              <input id="f_to" type="date" class="w-full bg-purple-900/60 border border-purple-700 rounded px-2 py-2">
+            </div>
+            <div class="flex items-end gap-2">
+              <button id="f_apply" class="bg-yellow-400 text-black px-3 py-2 rounded font-semibold">Aplicar filtro</button>
+              <button id="f_export" class="bg-purple-800/70 border border-purple-700 px-3 py-2 rounded">Exportar CSV</button>
+            </div>
+          </div>
+        </div>
+        <div id="ordersList" class="space-y-3"></div>
+      </section>
+      <section id="tab-resellers" class="tabpane hidden">
+    <div class="bg-purple-950/60 border border-purple-700/50 rounded-2xl p-4 mb-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-sm text-purple-300">Comissão Global Padrão</div>
+          <div class="text-3xl font-extrabold"><span id="globPct">0.50</span>%</div>
+          <div class="text-purple-400 text-sm">Aplicada a revendedores sem comissão personalizada.</div>
+        </div>
+        <button id="btnEditGlob" class="bg-yellow-500 text-black px-3 py-2 rounded">✎ Editar Comissão</button>
+      </div>
+    </div>
+
+    <button id="btnAddRes" class="bg-green-600 hover:bg-green-700 px-3 py-2 rounded mb-3">+ Adicionar Revendedor</button>
+
+      <!-- formulário inline (mostrar/ocultar) -->
+      <div id="formRes" class="hidden bg-purple-950/70 border border-purple-700/50 rounded-2xl p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+          <input id="r_name" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="Nome">
+          <input id="r_email" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="Email">
+          <input id="r_pass" type="password" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="Senha">
+          <input id="r_code" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2 uppercase" placeholder="Código (ex: BILL)">
+          <input id="r_pct" type="number" step="0.01" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="% personalizado (opcional)">
+          <label class="inline-flex items-center gap-2"><input id="r_active" type="checkbox" checked> Ativo</label>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="r_save" class="bg-green-600 px-4 py-2 rounded">Salvar</button>
+          <button id="r_cancel" class="bg-purple-800/70 border border-purple-700 px-4 py-2 rounded">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="resList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+    <!-- Admins -->
+    <section id="tab-admins" class="tabpane hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold">Administradores</h3>
+        <button id="btnAddAdmin" class="bg-yellow-400 text-black px-3 py-2 rounded-lg font-semibold">+ Adicionar</button>
+      </div>
+
+      <div id="addAdminBox" class="hidden bg-purple-950/70 border border-purple-700/50 rounded-2xl p-4 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input id="ad_name"  class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="Nome">
+          <input id="ad_email" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="E-mail">
+          <input id="ad_pass"  type="password" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2" placeholder="Senha">
+          <select id="ad_role" class="bg-purple-900/60 border border-purple-700 rounded px-2 py-2">
+            <option value="admin">admin</option>
+          </select>
+          <div class="flex gap-2">
+            <button id="ad_save" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Salvar</button>
+            <button id="ad_cancel" class="bg-purple-800/70 border border-purple-700 px-4 py-2 rounded">Cancelar</button>
+          </div>
+        </div>
+      </div>
+      <div id="adminsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </section>
+  </div>
+
+<script>
+  const $ = (s)=>document.querySelector(s);
+  const fmtBRL = (n)=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  async function loadMe(){
+  const r = await fetch('/api/admin/profile');
+  if(r.ok){ const j = await r.json(); document.getElementById('meName').textContent = j.me.name || j.me.email; }
+  }
+  // tabs
+  document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('bg-purple-700/60','active'));
+    btn.classList.add('bg-purple-700/60','active');
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.add('hidden'));
+    document.getElementById('tab-'+btn.dataset.tab).classList.remove('hidden');
+  });
+
+  $('#logout').onclick = async ()=>{ await fetch('/api/auth/logout',{method:'POST'}); location.href='/admin/login'; };
+
+  async function fetchUsd(){
+    const r = await fetch('/api/admin/usdbrl'); if(!r.ok){ $('#usdNow').textContent='erro'; return; }
+    const j = await r.json(); $('#usdNow').textContent = j.rate.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  }
+  $('#btnRefreshUsd').onclick = fetchUsd;
+
+  async function loadSummary(){
+    const r = await fetch('/api/admin/summary'); if(!r.ok){ location.href='/admin/login'; return; }
+    const j = await r.json();
+    const s = j.stats; const recent = j.orders;
+
+    $('#salesBall').className = 'w-3 h-3 rounded-full ' + (s.sales_active ? 'bg-green-400':'bg-red-400');
+    $('#salesText').textContent = s.sales_active ? 'VENDAS ATIVAS' : 'VENDAS PAUSADAS';
+    $('#toggleSales').textContent = s.sales_active ? 'Pausar Vendas' : 'Ativar Vendas';
+
+    $('#todayOrders').textContent = s.today.orders;
+    $('#todayRevenue').textContent = fmtBRL(s.today.revenue);
+    $('#monthOrders').textContent = s.month.orders;
+    $('#monthRevenue').textContent = fmtBRL(s.month.revenue);
+
+    // chart
+    const labels = s.last30d.map(d=>d.day); const values = s.last30d.map(d=>d.revenue);
+    if(window._chart){ window._chart.destroy(); }
+    window._chart = new Chart(document.getElementById('chart30d').getContext('2d'), {
+      type: 'line', data: { labels, datasets: [{ label:'Faturamento', data: values }]},
+      options: { scales:{ y:{ beginAtZero:true } } }
+    });
+
+    // recent
+    $('#recentOrders').innerHTML = j.orders.map(o=>`
+      <div class="flex items-center justify-between bg-purple-900/50 border border-purple-800 rounded-xl px-4 py-3">
+        <div>
+          <div class="font-mono text-sm">#${o.order_id.slice(0,8)}</div>
+          <div class="text-purple-300 text-sm">Kako ID: ${o.kako_id}</div>
+        </div>
+        <div class="text-right">
+          <div class="font-semibold">${fmtBRL(o.price)}</div>
+          <div class="text-xs ${o.status==='paid_and_recharged'?'text-green-300':'text-yellow-300'}">${o.status}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  $('#btnReload').onclick = loadSummary;
+
+  $('#toggleSales').onclick = async ()=>{ await fetch('/api/admin/toggle-sales',{method:'POST'}); await loadSummary(); };
+
+  async function loadPacks(){
+    const r = await fetch('/api/admin/packages'); const d = await r.json();
+    $('#packsGrid').innerHTML = d.packages.map(p=>`
+      <div class="rounded-2xl border border-purple-700/50 bg-purple-950/60 p-4">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold">${(p.coins).toLocaleString('pt-BR')} Moedas</div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2 py-1 rounded ${p.active? 'bg-green-600':'bg-gray-600'}">${p.active? 'Ativo':'Inativo'}</span>
+            <button class="del bg-red-600/80 hover:bg-red-600 text-xs px-2 py-1 rounded" data-id="${p.id}">Excluir</button>
+          </div>
+        </div>
+        <div class="mt-2 text-sm text-purple-300">ID: ${p.id}</div>
+        <div class="mt-2">Preço: R$ <input type="number" step="0.01" value="${Number(p.price).toFixed(2)}" class="inp price bg-purple-900/60 border border-purple-700 rounded px-2 py-1 w-28"></div>
+        <div class="mt-2">Ordem: <input type="number" value="${p.sort}" class="inp sort bg-purple-900/60 border border-purple-700 rounded px-2 py-1 w-20"></div>
+        <div class="mt-2"><label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="inp active" ${p.active? 'checked':''}> Ativo</label></div>
+        <input type="hidden" class="inp id" value="${p.id}">
+      </div>
+    `).join('');
+    // bind exclusão
+    document.querySelectorAll('#packsGrid .del').forEach(btn=>{
+      btn.onclick = async () => {
+        const pid = btn.dataset.id;
+        if (!confirm('Excluir pacote ' + pid + '?')) return;
+        const r = await fetch('/api/admin/packages/'+encodeURIComponent(pid), {method:'DELETE'});
+        if (!r.ok) { alert('Falha ao excluir'); return; }
+        loadPacks();
+      };
+    });
+  }
+
+  $('#savePacks').onclick = async ()=>{
+    const cards = Array.from(document.querySelectorAll('#packsGrid .rounded-2xl'));
+    const payload = {packages: cards.map(card=>({
+      id: card.querySelector('.id').value,
+      price: parseFloat(card.querySelector('.price').value),
+      sort: parseInt(card.querySelector('.sort').value||'1',10),
+      active: card.querySelector('.active').checked ? 1 : 0
+    }))};
+    const r = await fetch('/api/admin/packages',{method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    if(!r.ok){ alert('Erro ao salvar'); return; }
+    alert('Pacotes atualizados!'); loadPacks();
+  };
+
+  document.getElementById('btnNewPack').onclick = ()=>{
+    document.getElementById('newPackBox').classList.remove('hidden');
+  };
+  document.getElementById('np_cancel').onclick = ()=>{
+    document.getElementById('newPackBox').classList.add('hidden');
+  };
+  document.getElementById('np_save').onclick = async ()=>{
+    const payload = {
+      id: document.getElementById('np_id').value.trim(),
+      coins: parseInt(document.getElementById('np_coins').value||'0',10),
+      price: parseFloat(document.getElementById('np_price').value||'0'),
+      sort: parseInt(document.getElementById('np_sort').value||'1',10),
+      active: document.getElementById('np_active').checked ? 1 : 0
+    };
+    const r = await fetch('/api/admin/packages', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    if(!r.ok){ const j = await r.json().catch(()=>({})); alert('Erro: ' + (j.detail||'')); return; }
+    document.getElementById('newPackBox').classList.add('hidden');
+    ['np_id','np_coins','np_price','np_sort'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('np_active').checked = true;
+    loadPacks();
+  };
+    async function loadAdmins(){
+    const r = await fetch('/api/admin/admins'); const j = await r.json();
+    document.getElementById('adminsList').innerHTML = j.admins.map(a=>`
+      <div class="bg-purple-950/60 border border-purple-700/60 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-semibold">${a.name}</div>
+            <div class="text-purple-300 text-sm">${a.email}</div>
+            <div class="text-xs text-purple-400 mt-1">Criado: ${a.created_at?.slice(0,19).replace('T',' ')}</div>
+            ${a.last_login? `<div class="text-xs text-purple-400">Último login: ${a.last_login.slice(0,19).replace('T',' ')}</div>`:''}
+            <div class="text-xs text-indigo-300 mt-1">Role: ${a.role}</div>
+          </div>
+          <div class="flex gap-2">
+            <button class="edt bg-blue-600/80 hover:bg-blue-600 text-xs px-2 py-1 rounded" data-id="${a.id}" data-name="${a.name}" data-email="${a.email}" data-role="${a.role}">Editar</button>
+            <button class="del bg-red-600/80 hover:bg-red-600 text-xs px-2 py-1 rounded" data-id="${a.id}">Excluir</button>
+          </div>
+        </div>
+      </div>`).join('');
+
+    // excluir
+    document.querySelectorAll('#adminsList .del').forEach(btn=>{
+      btn.onclick = async ()=>{
+        if(!confirm('Excluir administrador?')) return;
+        const id = btn.dataset.id;
+        const r = await fetch('/api/admin/admins/'+id, {method:'DELETE'});
+        if(!r.ok){ alert('Falha ao excluir'); return; }
+        loadAdmins();
+      };
+    });
+
+    // editar (prompt simples)
+    document.querySelectorAll('#adminsList .edt').forEach(btn=>{
+      btn.onclick = async ()=>{
+        const id = btn.dataset.id;
+        const name = prompt('Nome:', btn.dataset.name) ?? btn.dataset.name;
+        const email = prompt('E-mail:', btn.dataset.email) ?? btn.dataset.email;
+        const pass = prompt('Nova senha (deixe vazio para manter):', '');
+        const role = btn.dataset.role;
+        const payload = { name, email, role };
+        if(pass) payload.password = pass;
+        const r = await fetch('/api/admin/admins/'+id, {
+          method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        if(!r.ok){ const j = await r.json().catch(()=>({})); alert('Erro: '+(j.detail||r.status)); return; }
+        loadAdmins();
+      };
+    });
+  }
+
+  document.getElementById('btnAddAdmin').onclick = ()=>{
+    document.getElementById('addAdminBox').classList.remove('hidden');
+  };
+  document.getElementById('ad_cancel').onclick = ()=>{
+    document.getElementById('addAdminBox').classList.add('hidden');
+  };
+  document.getElementById('ad_save').onclick = async ()=>{
+    const payload = {
+      name: document.getElementById('ad_name').value.trim(),
+      email: document.getElementById('ad_email').value.trim(),
+      password: document.getElementById('ad_pass').value,
+      role: document.getElementById('ad_role').value
+    };
+    if(!payload.name || !payload.email || !payload.password){ alert('Preencha nome, email e senha'); return; }
+    const r = await fetch('/api/admin/admins', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    if(!r.ok){ const j = await r.json().catch(()=>({})); alert('Erro: '+(j.detail||r.status)); return; }
+    document.getElementById('addAdminBox').classList.add('hidden');
+    ['ad_name','ad_email','ad_pass'].forEach(id=>document.getElementById(id).value='');
+    loadAdmins();
+  };
+  
+  async function loadOrders(){
+    const params = new URLSearchParams();
+    const st = document.getElementById('f_status')?.value || 'all';
+    const df = document.getElementById('f_from')?.value || '';
+    const dt = document.getElementById('f_to')?.value || '';
+    params.set('status', st);
+    if (df) params.set('date_from', df);
+    if (dt) params.set('date_to', dt);
+    const r = await fetch('/api/admin/orders?' + params.toString());
+    const j = await r.json();
+    const items = j.orders || [];
+    document.getElementById('ordersList').innerHTML = items.map(o=>`
+      <div class="bg-purple-950/60 border border-purple-700/60 rounded-2xl p-4">
+        <div class="flex justify-between">
+          <div>
+            <div class="font-mono">#${o.order_id}</div>
+            <div class="text-sm text-purple-300">Kako ID: ${o.kako_id}</div>
+            <div class="text-xs text-purple-400">Criado: ${o.created_at?.slice(0,19).replace('T',' ')}</div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold">R$ ${Number(o.price).toFixed(2)}</div>
+            <div class="text-xs ${o.status==='paid_and_recharged'?'text-green-300':'text-yellow-300'}">${o.status}</div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('f_apply').onclick = loadOrders;
+  document.getElementById('f_export').onclick = ()=>{
+    const st = document.getElementById('f_status')?.value || 'all';
+    const df = document.getElementById('f_from')?.value || '';
+    const dt = document.getElementById('f_to')?.value || '';
+    const params = new URLSearchParams();
+    params.set('status', st);
+    if (df) params.set('date_from', df);
+    if (dt) params.set('date_to', dt);
+    window.open('/api/admin/orders/export?' + params.toString(), '_blank');
+  };
+  async function loadResellers(){
+  const r = await fetch('/api/admin/resellers');
+  const j = await r.json();
+  document.getElementById('globPct').textContent = (j.global_percent ?? 0).toFixed(2);
+  document.getElementById('resList').innerHTML = (j.resellers||[]).map(rs=>`
+    <div class="bg-purple-950/60 border border-purple-700/60 rounded-2xl p-4">
+      <div class="flex items-center justify-between">
+        <div class="font-semibold">${rs.name}</div>
+        <span class="text-xs px-2 py-1 rounded ${rs.active? 'bg-green-600':'bg-gray-600'}">${rs.active? 'ATIVO':'INATIVO'}</span>
+      </div>
+      <div class="text-sm text-purple-300">${rs.email}</div>
+      <div class="text-sm mt-1">Código: <span class="font-mono">${rs.code}</span></div>
+      <div class="text-sm mt-1">Comissão: ${(rs.commission_percent ?? j.global_percent).toFixed(2)}% ${rs.commission_percent==null?'(global)':''}</div>
+      <div class="text-xs text-purple-400 mt-1">Criado em: ${rs.created_at?.slice(0,10)}</div>
+      <div class="mt-3 flex gap-2">
+        <button class="edit bg-blue-600/80 hover:bg-blue-600 text-xs px-2 py-1 rounded" data-id="${rs.id}">Editar</button>
+        <button class="del bg-red-600/80 hover:bg-red-600 text-xs px-2 py-1 rounded" data-id="${rs.id}">Excluir</button>
+        <button class="pct bg-amber-600/80 hover:bg-amber-600 text-xs px-2 py-1 rounded" data-id="${rs.id}" data-cur="${rs.commission_percent}">Comissão</button>
+      </div>
+    </div>
+  `).join('');
+
+  // editar comissão individual
+  document.querySelectorAll('#resList .pct').forEach(b=>b.onclick=async ()=>{
+    const rid = b.dataset.id;
+    let val = prompt('Informe a % do revendedor (vazio para usar global).', b.dataset.cur ?? '');
+    const payload = {};
+    if(val===null) return;
+    if(val==='') payload.commission_percent = null;
+    else payload.commission_percent = parseFloat(val);
+    const r = await fetch('/api/admin/resellers/'+rid,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok){ alert('Erro ao salvar'); return; }
+    loadResellers();
+  });
+
+  // editar básico
+  document.querySelectorAll('#resList .edit').forEach(b=>b.onclick=async ()=>{
+    const rid = b.dataset.id;
+    const name = prompt('Nome (deixe vazio p/ manter):','');
+    const email = prompt('Email (vazio p/ manter):','');
+    const code  = prompt('Código (vazio p/ manter):','');
+    const pass  = prompt('Nova senha (vazio p/ manter):','');
+    const active = confirm('Marcar como ATIVO? (Cancelar = INATIVO)');
+    const payload = {};
+    if(name) payload.name = name;
+    if(email) payload.email = email;
+    if(code)  payload.code = code;
+    payload.active = active ? 1 : 0;
+    if(pass)  payload.password = pass;
+    const r = await fetch('/api/admin/resellers/'+rid,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok){ alert('Erro ao salvar'); return; }
+    loadResellers();
+  });
+
+  // excluir
+  document.querySelectorAll('#resList .del').forEach(b=>b.onclick=async ()=>{
+    if(!confirm('Excluir revendedor?')) return;
+    const r = await fetch('/api/admin/resellers/'+b.dataset.id,{method:'DELETE'});
+    if(!r.ok){ alert('Erro ao excluir'); return; }
+    loadResellers();
+  });
+}
+
+document.getElementById('btnAddRes').onclick = ()=> document.getElementById('formRes').classList.remove('hidden');
+document.getElementById('r_cancel').onclick = ()=> document.getElementById('formRes').classList.add('hidden');
+document.getElementById('r_save').onclick = async ()=>{
+  const payload = {
+    name: r_name.value.trim(), email: r_email.value.trim(), password: r_pass.value,
+    code: r_code.value.trim().toUpperCase(), active: r_active.checked ? 1:0
+  };
+  const pct = r_pct.value.trim(); if(pct!=='') payload.commission_percent = parseFloat(pct);
+  const rr = await fetch('/api/admin/resellers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!rr.ok){ const j=await rr.json().catch(()=>({})); alert('Erro: '+(j.detail||rr.status)); return; }
+  document.getElementById('formRes').classList.add('hidden');
+  ['r_name','r_email','r_pass','r_code','r_pct'].forEach(id=>document.getElementById(id).value='');
+  loadResellers();
+};
+
+document.getElementById('btnEditGlob').onclick = async ()=>{
+  const cur = document.getElementById('globPct').textContent;
+  const v = prompt('Informe a % global:', cur);
+  if(v===null) return;
+  const r = await fetch('/api/admin/commission',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({percent: parseFloat(v)})});
+  if(!r.ok){ alert('Erro'); return; }
+  loadResellers();
+};
+(async function init(){
+    await loadMe();
+    await loadSummary();
+    await fetchUsd();
+    await loadPacks();
+    await loadOrders();
+    await loadResellers();   // <--- NOVO
+
+    const d = new Date(); const pad=(n)=>String(n).padStart(2,'0');
+    // opcional: definir mês atual no filtro
+    document.getElementById('f_from').value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-01`;
+    document.getElementById('f_to').value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())}`;
+  })();
+(function(){
+    const getCookie = (name)=>{
+      return document.cookie.split('; ').find(r=>r.startsWith(name+'='))?.split('=')[1] || '';
+    };
+    const origFetch = window.fetch;
+    window.fetch = function(url, opts={}){
+      const m = (opts.method || 'GET').toUpperCase();
+      if (['POST','PUT','PATCH','DELETE'].includes(m)) {
+        opts.headers = Object.assign({}, opts.headers || {}, {
+          'X-CSRF-Token': decodeURIComponent(getCookie('csrf_token') || '')
+        });
+      }
+      return origFetch(url, opts);
+    };
+  })();
+</script>
+</body>
+</html>

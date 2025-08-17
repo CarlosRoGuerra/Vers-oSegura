@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ativar autenticação em 2 etapas</title>
+  <script src="https://cdn.tailwindcss.com" defer></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-black via-purple-900 to-purple-800 text-white">
+  <div class="max-w-xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">Ativar autenticação em 2 etapas</h1>
+
+    <p class="text-purple-200 mb-4">
+      1) Escaneie o QR no seu app autenticador (Google Authenticator, Microsoft Authenticator etc.)
+      ou adicione manualmente a chave abaixo.
+    </p>
+
+    <div class="flex gap-6 items-start mb-4">
+      <img id="qr" class="w-40 h-40 rounded-lg border border-purple-600 bg-white" alt="QR do 2FA">
+      <div class="flex-1 space-y-3">
+        <label class="block text-sm text-purple-300">Chave (secret)</label>
+        <input id="secret" class="w-full bg-purple-900/60 border border-purple-700 rounded-xl p-3" readonly>
+
+        <label class="block text-sm text-purple-300">URI (otpauth)</label>
+        <input id="uri" class="w-full bg-purple-900/60 border border-purple-700 rounded-xl p-3" readonly>
+      </div>
+    </div>
+
+    <p class="text-purple-200 mb-2">2) Digite o código de 6 dígitos gerado pelo app:</p>
+    <div class="flex gap-3 mb-2">
+      <input id="otp" class="flex-1 bg-purple-900/60 border border-purple-700 rounded-xl p-3"
+             inputmode="numeric" autocomplete="one-time-code" placeholder="Ex: 123456" />
+      <button id="enable" class="px-4 py-3 rounded-xl bg-yellow-400 text-black font-semibold hover:brightness-110">
+        Ativar 2FA
+      </button>
+    </div>
+
+    <div id="err" class="text-red-300 text-sm"></div>
+  </div>
+
+  <script defer src="/app/js/2fa.js"></script>
+</body>
+</html>

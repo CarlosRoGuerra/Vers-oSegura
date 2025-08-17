@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Painel do Revendedor — Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-black via-stone-900 to-amber-900 text-white flex items-center justify-center p-6">
+  <div class="w-full max-w-md bg-black/40 border border-amber-600/40 rounded-2xl p-6">
+    <h1 class="text-xl font-bold mb-1">Painel do Revendedor</h1>
+    <div class="text-sm text-amber-200/80 mb-4">Acesse suas comissões e estatísticas</div>
+    <div class="space-y-3">
+      <input id="email" class="w-full bg-black/40 border border-amber-700 rounded px-3 py-2" placeholder="Email do revendedor">
+      <input id="pass" type="password" class="w-full bg-black/40 border border-amber-700 rounded px-3 py-2" placeholder="Senha">
+      <button id="go" class="w-full bg-amber-500 text-black font-semibold py-2 rounded">Entrar</button>
+      <a href="/" class="text-xs underline text-amber-200/80 hover:text-white">← Voltar ao início</a>
+      <div id="err" class="text-red-300 text-sm"></div>
+    </div>
+  </div>
+<script defer src="/app/js/reseller_login.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Entrar — Painel FOX SELLER</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-black via-purple-900 to-purple-800 text-white flex items-center justify-center p-6">
+  <div class="w-full max-w-md bg-purple-950/70 border border-purple-700/60 rounded-2xl p-6 shadow">
+    <h1 class="text-2xl font-bold mb-4">Painel Administrativo</h1>
+    <div class="space-y-3">
+        <input id="email" class="w-full bg-purple-900/60 border border-purple-700 rounded-xl p-3" placeholder="E-mail" value="admin@local">
+        <input id="pass" type="password" class="w-full bg-purple-900/60 border border-purple-700 rounded-xl p-3" placeholder="Senha" value="admin123">
+        <input id="otp" class="w-full bg-purple-900/60 border border-purple-700 rounded-xl p-3" placeholder="Código OTP (se 2FA habilitado)">
+        <button id="login" class="w-full bg-yellow-400 text-black font-semibold py-2 rounded-xl">Entrar</button>
+        <div id="err" class="text-red-300 text-sm"></div>
+        <a href="/" class="text-xs underline text-purple-200/80 hover:text-white">← Voltar à loja</a>
+    </div>
+<script defer src="/app/js/admin_login.js"></script>
+</body>
+</html>
